@@ -1,0 +1,92 @@
+{
+  "mission_id": "AITA-MJ-2026",
+  "title": "LEARNING HUMAN MORAL JUDGMENTS FROM REDDIT",
+  "subtitle": "Predicting r/AmItheAsshole verdicts with BERT and Qwen - ML research project",
+  "stage": "FULL RUN - ATTEMPT 4 (self-healing: resume + 3x retry)",
+  "progress_pct": 88,
+  "updated": "live - auto refreshes every 4s",
+  "checklist": [
+    { "task": "Inspect hardware & OS (Apple M5 / MPS / 16 GB)", "status": "done" },
+    { "task": "Inspect AITA dataset (9,000 posts, 5 verdicts)", "status": "done" },
+    { "task": "Set up Python 3.11 env + ML stack (uv, torch, mlx)", "status": "done" },
+    { "task": "Backend: Unsloth 2026.11.13 on MLX backend (user correction applied)", "status": "done" },
+    { "task": "Verify Unsloth LoRA train + answer-only loss + adapter reload", "status": "done" },
+    { "task": "Build aita_experiments.ipynb (11 sections, 60 cells, syntax-checked)", "status": "done" },
+    { "task": "Smoke test PASSED end-to-end (7 figures, all CSVs, 0 errors)", "status": "done" },
+    { "task": "Fix log_loss label-ordering bug (proven vs manual) + cell ids", "status": "done" },
+    { "task": "requirements.txt + .gitignore + results/ + models/ structure", "status": "done" },
+    { "task": "Full run: BERT grid A/B/C @512 + Qwen zero-shot + LoRA 1550 steps", "status": "active" },
+    { "task": "Notebook executes in place -> completed aita_experiments.ipynb", "status": "todo" },
+    { "task": "Final results, discussion numbers, README/presentation (later)", "status": "todo" }
+  ],
+  "logs": [
+    { "step": 32, "level": "ok", "msg": "ATTEMPT 4 launched with SELF-HEALING wrapper: up to 3 auto-retries, each resume-skipping completed grid configs (ckpt + partial row). Config A from attempt 3 will be skipped (real numbers preserved: val_acc 0.6574, val_macroF1 0.1719, 3606s)." },
+    { "step": 31, "level": "warn", "msg": "Attempt-3 post-mortem: A completed 09:37 (partial-save WORKED), kernel killed 11:55 = 2h18m into config B. No jetsam/crash/kill in unified log (incl. --info/--debug probe), disk 368G free, no second Jupyter kernel, micro2 vs micro4 both died in B -> unlogged clean-signal kill. Strategy changed: stop chasing the ghost, make the run survive it." },
+    { "step": 30, "level": "ok", "msg": "ENV RESTORED: huggingface_hub 2.5.0 -> pinned 1.33.0 (only drifted pin; someone upgraded it during the 3-day gap). Full import chain re-verified (transformers/unsloth/DEVICE_TYPE=mlx/mlx/safetensors/tokenizer). FULL RUN ATTEMPT 3 launched." },
+    { "step": 29, "level": "warn", "msg": "Attempt 2 failed FAST (2 min, clean ImportError at first transformers import): transformers 5.17 requires huggingface-hub<2.0 but venv had 2.5.0. Not a crash - env drift outside the notebook. Lesson: requirements.txt pins are load-bearing; do not pip/uv upgrade inside .venv mid-campaign." },
+    { "step": 28, "level": "ok", "msg": "Servers restarted after harness restart (dashboard 8181, Jupyter 8890 back to 200). FULL RUN ATTEMPT 2 launched (caffeinate, in-place)." },
+    { "step": 27, "level": "warn", "msg": "Hardening for unattended runs: MICRO_BATCH 4->2 at seq 512 (halves activations; effective batches stay 4/4/8 via accumulation - the spec's own gradient-accumulation clause), eval batch 8->4, grid row persisted to grid_search_partial.csv after EVERY config." },
+    { "step": 26, "level": "ok", "msg": "Attempt-1 post-mortem: config A FINISHED (ckpt saved 22:09), kernel killed during config B with NO jetsam and NO crash reports -> environment kill (system restart lineage, matches the Nov30-night / Dec03 server restarts), not a code fault. Notebook verified intact: 60 cells, clean, all 6 fixes present, AST 0." },
+    { "step": 25, "level": "ok", "msg": "FULL RUN ATTEMPT 1 launched (caffeinate -i, in-place, 12h cap); ETA ~6-8h from measured dev throughput (BERT grid ~4-5h, LoRA ~2h)." },
+    { "step": 24, "level": "warn", "msg": "Smoke outputs exposed a real correctness bug: sklearn log_loss binarizes STRING labels lexicographically -> scrambled prob columns. Fixed with integer labels; proven: int path = manual CE exactly (1.844195), old path off by 0.133." },
+    { "step": 23, "level": "ok", "msg": "SMOKE TEST PASSED end-to-end: all 11 sections, 7 figures (PNG+PDF), all CSVs, equivalence fp32 d=0.0039, LoRA trained+reloaded. Dev-only finding: FT degraded after just 148 steps on balanced subset (argmax collapse) - re-judged on full run." },
+    { "step": 22, "level": "ok", "msg": "Smoke run #5: UNSLOTH TRAINING WORKED INSIDE THE NOTEBOOK (adapter on disk: 2,293,760 params) + fp32 equivalence check PASSED. Failed only on a type bug in my assert (encode() returns a list -> [[362]] vs [362]); token ids themselves verified identical. Fixed -> run #6." },
+    { "step": 21, "level": "warn", "msg": "Smoke run #4: HF/MLX agreement 0.0535 at bf16 (kernel noise, gated at 0.05 - too strict). Replaced gate with a rigorous two-part check: structural equivalence in fp32 (assert < 0.01) + bf16 production delta reported." },
+    { "step": 20, "level": "warn", "msg": "Smoke run #3 reached Qwen zero-shot evaluation (BERT grid + zero-shot scoring all executed OK!) then failed: mlx TokenizerWrapper not callable -> unwrap to ._tokenizer + score unpadded single prompts for exact HF/MLX comparability." },
+    { "step": 19, "level": "ok", "msg": "Static API pre-flight: every kwarg used against TrainingArguments/Trainer/MLXTrainingConfig/from_pretrained validated against INSTALLED versions (no more one-kwarg-per-run failures)" },
+    { "step": 18, "level": "warn", "msg": "Smoke run #2 reached cell 17 (BERT grid) then failed: transformers 5.17 dropped warmup_ratio -> replaced with explicit warmup_steps = 10% of total optimizer steps. Run #1 had failed earlier on a path-precedence typo (fixed)." },
+    { "step": 17, "level": "ok", "msg": "NOTEBOOK BUILT: aita_experiments.ipynb - 60 cells (39 code / 21 markdown), all code cells AST-checked, 0 syntax errors" },
+    { "step": 16, "level": "ok", "msg": "requirements.txt pinned to the tested combo (unsloth 2026.11.13 resolved torch==2.14.1, transformers==5.17.0); .gitignore + results/ + models/ created" },
+    { "step": 15, "level": "ok", "msg": "ANSWER-ONLY LOSS VERIFIED empirically: trainer step-1 loss 11.7668 vs manual completion-only CE 11.8464 (d=0.08) vs full-sequence CE 4.0852 (d=7.68) -> masked to answer+eos ('Tokens: 2')" },
+    { "step": 14, "level": "warn", "msg": "Undersstood Unsloth MLX step semantics: bs=1 microbatches, ga=8; over-length rows (answer beyond max_seq) are dropped by the batch plan -> fixed by fit_post body truncation keeping instruction+answer (0% wasted supervision)" },
+    { "step": 13, "level": "ok", "msg": "Unsloth mini round-trip: 48-row train ran, loss 11.84->11.63, adapter saved (adapters.safetensors + config), reloaded via mlx_lm, probabilities shifted" },
+    { "step": 12, "level": "ok", "msg": "MLXTrainingConfig maps every spec knob: r=8/a=16, lr=2e-4, bs=1, ga=8, epochs=2, seq=512, seed=42, attention projections (112 modules, 2,293,760 params = 0.38%)" },
+    { "step": 11, "level": "ok", "msg": "User correction accepted: Unsloth 2026.11.13 DOES support Apple Silicon (DEVICE_TYPE=mlx, loads via mlx-lm). Policy now UNSLOTH FIRST, MLX-LM fallback." },
+    { "step": 10, "level": "ok", "msg": "Verified on this Mac: FastLanguageModel.from_pretrained(Qwen3-0.6B) OK, get_peft_model OK, DEVICE_TYPE=mlx" },
+    { "step": 9, "level": "ok", "msg": "MLX-LM fallback coded in the notebook (yaml + CLI path, scale=alpha/r=2.0, self_attn keys)" },
+    { "step": 8, "level": "ok", "msg": "HF Trainer auto-detects device=mps (no CUDA flags anywhere)" },
+    { "step": 7, "level": "ok", "msg": "Stack installed: torch 2.14.1 (MPS), transformers 5.17.0, mlx 0.32.5, mlx-lm 0.32.2, scikit-learn 1.9.1, pandas 3.1.2, matplotlib 3.11.2, unsloth 2026.11.13" },
+    { "step": 6, "level": "ok", "msg": "Created .venv with CPython 3.11.17 via uv" },
+    { "step": 5, "level": "warn", "msg": "Leakage scan: 50 posts quote verdict acronyms (YTA/NTA/ESH/NAH), 83 mention meta verdict words -> dropped by cleaning rule" },
+    { "step": 4, "level": "ok", "msg": "Class counts (hard labels only - NO per-post comment votes): NTA 5942 | YTA 2041 | NAH 687 | ESH 283 | INFO 47" },
+    { "step": 3, "level": "ok", "msg": "Parsed 9,000/9,000 records. 9,000 unique ids, 1 duplicate text, 12 empty bodies, 0 unparseable" },
+    { "step": 2, "level": "ok", "msg": "Label map adapted: AUTHOR->YTA, OTHER->NTA, EVERYBODY->ESH, NOBODY->NAH, INFO->INFO" },
+    { "step": 1, "level": "ok", "msg": "Hardware: Apple M5, 16 GB RAM, macOS 26.7.3, arm64. torch.backends.mps.is_available() = True" }
+  ],
+  "results_sofar": {
+    "hardware": {
+      "chip": "Apple M5 (arm64)",
+      "ram_gb": 16,
+      "os": "macOS 26.7.3",
+      "training_device": "mps + mlx",
+      "qwen_backend": "Unsloth 2026.11.13 (MLX backend)"
+    },
+    "dataset": {
+      "posts_total": 9000,
+      "posts_after_cleaning_est": 8849,
+      "unique_ids": 9000,
+      "duplicate_texts": 1,
+      "empty_bodies": 12,
+      "input_fields": "post title + body only",
+      "labels": "final verdict only -> hard-label classification; vote entropy / JS-vs-humans = N/A",
+      "median_chars": 1562,
+      "p90_chars": 3033,
+      "max_chars": 10907
+    },
+    "class_distribution": [
+      { "label": "NTA", "name": "Not the Asshole", "count": 5942, "pct": 66.0 },
+      { "label": "YTA", "name": "You're the Asshole", "count": 2041, "pct": 22.7 },
+      { "label": "NAH", "name": "No Assholes Here", "count": 687, "pct": 7.6 },
+      { "label": "ESH", "name": "Everyone Sucks Here", "count": 283, "pct": 3.1 },
+      { "label": "INFO", "name": "Not Enough Information", "count": 47, "pct": 0.5 }
+    ],
+    "stack": {
+      "python": "3.11.17 (.venv)",
+      "torch": "2.14.1 + MPS",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.13 (MLX backend) -- PREFERRED, ACTIVE",
+      "mlx / mlx-lm": "0.32.5 / 0.32.2 (fallback path)",
+      "trl / datasets": "1.15.0 / 4.8.5"
+    }
+  }
+}

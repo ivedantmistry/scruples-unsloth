@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEADERBOARD: AITA-MJ-2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  :root{
+    --bg:#0b0b12; --panel:#14142a; --edge:#3a3a6a;
+    --green:#4dff87; --amber:#ffcc4d; --red:#ff5c7a;
+    --cyan:#5ce1ff; --dim:#7f7fa8; --white:#f4f4ff; --gold:#ffd700;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--white);
+    font-family:'Press Start 2P','Courier New',monospace;font-size:12px;line-height:1.9}
+  body{padding:18px;max-width:1150px;margin:0 auto;
+    background-image:radial-gradient(rgba(90,90,160,.14) 1px, transparent 1px);
+    background-size:22px 22px}
+  .frame{border:4px solid var(--edge);background:var(--panel);padding:14px 16px;margin-bottom:16px;
+    box-shadow:0 0 0 4px #000, 8px 8px 0 #000}
+  h1{font-size:17px;margin:4px 0 6px;color:var(--cyan);text-shadow:3px 3px 0 #16344a}
+  h2{font-size:11px;margin:0 0 12px;color:var(--amber);border-bottom:2px dashed var(--edge);padding-bottom:8px}
+  .sub{color:var(--dim);font-size:10px;margin-bottom:8px}
+  #banner{border:3px solid #000;padding:8px 10px;margin-bottom:14px;font-size:10px}
+  #banner.run{background:#3a2f0d;border-color:var(--amber);color:var(--amber);animation:pulse 1.2s infinite}
+  #banner.final{background:#0d3a1c;border-color:var(--green);color:var(--green)}
+  @keyframes pulse{50%{opacity:.5}}
+  table{width:100%;border-collapse:collapse;font-size:10px}
+  th,td{border:2px solid #000;padding:8px 9px;text-align:left;background:#101024}
+  th{color:var(--cyan);font-size:9px}
+  td.num{text-align:right;color:var(--white)}
+  .rank{font-size:14px;text-align:center;width:52px}
+  .r1{color:var(--gold);text-shadow:2px 2px 0 #664f00}
+  .r2{color:#d8d8e8}
+  .r3{color:#e8a04d}
+  .badge{display:inline-block;padding:2px 6px;border:2px solid currentColor;font-size:8px}
+  .bFINAL{color:var(--green)} .bFULL{color:var(--cyan)} .bDEV{color:var(--amber)}
+  .hp{display:flex;gap:3px;min-width:170px}
+  .hp i{flex:1;height:13px;background:#22224a;border:1px solid #000}
+  .hp i.f{background:linear-gradient(#7dffab,#2ecc71)}
+  .hp i.f.low{background:linear-gradient(#ffe08a,#f0a020)}
+  .hp i.f.bad{background:linear-gradient(#ff9aae,#e0506a)}
+  .acc{color:var(--green);font-size:12px}
+  .note{color:var(--dim);font-size:9px;margin-top:8px}
+  .foot{color:var(--dim);font-size:9px;text-align:center;margin-top:6px}
+  .foot a{color:var(--cyan)}
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="sub">&gt;&gt; MODEL LEADERBOARD &lt;&lt; <span style="animation:blink 1s steps(2,start) infinite">_</span></div>
+  <h1>RANKING BY ACCURACY</h1>
+  <div class="sub">AITA-MJ-2026 // held-out test posts // auto-refreshes every 4s // never fabricated: only executed numbers</div>
+  <div id="banner" class="run">loading...</div>
+  <div id="tables">loading...</div>
+  <div class="note" id="note"></div>
+</div>
+
+<div class="foot">
+  <a href="http://127.0.0.1:8181/mission8bit.html" target="_blank">&gt; MISSION CONTROL &lt;</a> &nbsp;|&nbsp;
+  <a href="http://127.0.0.1:8890/lab?token=aita" target="_blank">&gt; JUPYTER &lt;</a>
+</div>
+
+<script>
+/* Real executed numbers, embedded so the page paints instantly.
+   DEV rows = smoke test (n=128, balanced subset, short training).
+   FULL rows = full test set (n=1334) baselines computed from predictions CSVs. */
+const FALLBACK = {
+  final: null,
+  full_partial: [
+    {model:"Majority baseline",   accuracy:0.6604, macro_f1:null, n:1334},
+    {model:"Class-prior baseline",accuracy:0.6604, macro_f1:null, n:1334}
+  ],
+  dev: [
+    {model:"BERT-base-uncased",   accuracy:0.3203, macro_f1:0.2380, n:128},
+    {model:"Qwen3-0.6B zero-shot",accuracy:0.2500, macro_f1:0.1411, n:128},
+    {model:"Majority baseline",   accuracy:0.2344, macro_f1:0.0759, n:128},
+    {model:"Class-prior baseline",accuracy:0.2344, macro_f1:0.0759, n:128},
+    {model:"Qwen3-0.6B LoRA",     accuracy:0.2344, macro_f1:0.0759, n:128}
+  ]
+};
+
+const SHORT = {"Majority baseline":"Majority","Class-prior baseline":"Class-prior",
+  "BERT-base-uncased":"BERT-base","Qwen3-0.6B zero-shot":"Qwen zero-shot","Qwen3-0.6B LoRA":"Qwen + LoRA"};
+const esc = s => String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  return lines.slice(1).map(l=>{
+    const v = l.split(",");
+    const row = {}; head.forEach((h,i)=>row[h]=v[i]); return row;
+  });
+}
+function hpBar(acc){
+  const n = 20, on = Math.round(acc*n);
+  const cls = acc >= .5 ? "f" : acc >= .3 ? "f low" : "f bad";
+  let s = ""; for (let i=0;i<n;i++) s += `<i class="${i<on?cls:""}"></i>`;
+  return `<div class="hp">${s}</div>`;
+}
+function rowHTML(rank, r, src){
+  const acc = parseFloat(r.accuracy);
+  const f1  = r.macro_f1==null ? "—" : parseFloat(r.macro_f1).toFixed(3);
+  const badge = `<span class="badge b${src}">${src}</span>`;
+  return `<tr>
+    <td class="rank r${rank}">#${rank}</td>
+    <td>${esc(SHORT[r.model]||r.model)}<br>${badge}</td>
+    <td class="num acc">${acc.toFixed(4)}<br>${hpBar(acc)}</td>
+    <td class="num">${f1}</td>
+    <td class="num">${r.n}</td>
+  </tr>`;
+}
+function tableHTML(title, rows, src){
+  const sorted = [...rows].sort((a,b)=>b.accuracy-a.accuracy);
+  return `<h2>${title}</h2><table>
+    <tr><th>RANK</th><th>MODEL</th><th>ACCURACY</th><th>MACRO F1</th><th>N TEST</th></tr>
+    ${sorted.map((r,i)=>rowHTML(i+1, r, src)).join("")}
+  </table>`;
+}
+
+async function refresh(){
+  const banner = document.getElementById("banner");
+  const tables = document.getElementById("tables");
+  const note   = document.getElementById("note");
+  let state = FALLBACK, src = "DEV";
+  try{
+    const r = await fetch("results/metrics.csv", {cache:"no-store"});
+    if (r.ok){
+      const rows = parseCSV(await r.text()).filter(x=>x && x.accuracy!==undefined && !isNaN(parseFloat(x.accuracy)));
+      if (rows.length){
+        state = {final: rows.map(x=>({model:x.model, accuracy:x.accuracy, macro_f1:x.macro_f1, n:x.n_test})),
+                 full_partial:[], dev:[]};
+        src = "FINAL";
+      }
+    }
+  }catch(e){}
+  if (src !== "FINAL"){
+    // live attempt at the dev metrics file, else embedded snapshot
+    try{
+      const r = await fetch("results/dev/metrics.csv", {cache:"no-store"});
+      if (r.ok){
+        const rows = parseCSV(await r.text()).filter(x=>x && !isNaN(parseFloat(x.accuracy)));
+        if (rows.length) state.dev = rows.map(x=>({model:x.model, accuracy:x.accuracy, macro_f1:x.macro_f1, n:x.n_test}));
+      }
+    }catch(e){}
+  }
+
+  if (src === "FINAL"){
+    banner.className = "final";
+    banner.innerHTML = "FINAL RESULTS -- full run complete, all models evaluated on the SAME held-out test set (ranked by accuracy)";
+    tables.innerHTML = tableHTML("FINAL RANKING (full test set)", state.final, "FINAL");
+    note.innerHTML = "metrics: results/metrics.csv (seed 42, one shared evaluation pipeline). Macro F1 is the primary research metric (classes imbalanced 125:1).";
+  }else{
+    banner.className = "run";
+    banner.innerHTML = "FULL RUN IN PROGRESS -- baselines are final (full test set); deep models still show SMOKE/DEV numbers (n=128, balanced subset) until results/metrics.csv appears";
+    tables.innerHTML =
+      tableHTML("BASELINES -- FULL TEST SET (n = 1,334)", state.full_partial, "FULL") +
+      tableHTML("DEEP MODELS -- DEV SMOKE (n = 128, NOT final)", state.dev, "DEV");
+    note.innerHTML = "Do NOT compare rows across the two tables: different test sets and training budgets. The page switches to one final ranking automatically when the run finishes (~04:30).";
+  }
+}
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

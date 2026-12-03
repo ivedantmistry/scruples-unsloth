@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MISSION: AITA-MJ-2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  :root{
+    --bg:#0b0b12; --panel:#14142a; --edge:#3a3a6a;
+    --green:#4dff87; --amber:#ffcc4d; --red:#ff5c7a;
+    --cyan:#5ce1ff; --purple:#b48cff; --dim:#7f7fa8; --white:#f4f4ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--white);
+    font-family:'Press Start 2P','Courier New',monospace;font-size:12px;line-height:1.9}
+  body{padding:18px;max-width:1180px;margin:0 auto;
+    background-image:radial-gradient(rgba(90,90,160,.14) 1px, transparent 1px);
+    background-size:22px 22px}
+  .frame{border:4px solid var(--edge);background:var(--panel);padding:14px 16px;margin-bottom:16px;
+    box-shadow:0 0 0 4px #000, 8px 8px 0 #000}
+  h1{font-size:18px;margin:4px 0 6px;color:var(--cyan);text-shadow:3px 3px 0 #16344a;letter-spacing:1px}
+  h2{font-size:12px;margin:0 0 12px;color:var(--amber);
+    border-bottom:2px dashed var(--edge);padding-bottom:8px}
+  .sub{color:var(--dim);font-size:10px;margin-bottom:8px}
+  .blink{animation:blink 1s steps(2,start) infinite}
+  @keyframes blink{to{visibility:hidden}}
+  #errbar{display:none;background:#3a0d18;border:3px solid var(--red);color:var(--red);
+    padding:8px 10px;margin-bottom:12px;font-size:10px;white-space:pre-wrap}
+  .stage{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10px}
+  .stage b{color:var(--green)}
+  .bar{display:flex;gap:3px;margin-top:10px}
+  .seg{flex:1;height:18px;background:#1d1d38;border:2px solid #000;box-shadow:inset -2px -2px 0 #101024}
+  .seg.on{background:linear-gradient(#7dffab,#2ecc71)}
+  .seg.on.warn{background:linear-gradient(#ffe08a,#f0a020)}
+  .pctline{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:6px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:7px 8px;border-left:4px solid var(--edge);margin-bottom:6px;background:#101024;font-size:10px}
+  li.done{border-left-color:var(--green);color:#a9ffcb}
+  li.active{border-left-color:var(--amber);color:var(--amber);animation:pulse 1.2s infinite}
+  li.todo{border-left-color:#33335a;color:var(--dim)}
+  @keyframes pulse{50%{opacity:.45}}
+  .tag{display:inline-block;padding:2px 6px;margin-right:8px;background:#000;border:2px solid currentColor;font-size:9px}
+  .logbox{background:#05050a;border:3px solid #000;height:300px;overflow-y:auto;padding:10px;font-size:10px}
+  .logbox div{margin-bottom:8px;white-space:pre-wrap}
+  .ok::before{content:"[ OK ] ";color:var(--green)}
+  .warn::before{content:"[WARN] ";color:var(--amber)}
+  .info::before{content:"[INFO] ";color:var(--cyan)}
+  .step{color:var(--purple)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:10px}
+  th,td{border:2px solid #000;padding:7px 8px;text-align:left;background:#101024}
+  th{color:var(--cyan)}
+  td.num{text-align:right;color:var(--amber)}
+  .hp{display:flex;gap:3px;margin-top:4px}
+  .hp i{width:11px;height:11px;background:#22224a;border:1px solid #000;display:inline-block}
+  .hp i.f{background:var(--green)}
+  .hp i.f.mid{background:var(--amber)}
+  .hp i.f.low{background:var(--red)}
+  .kv{font-size:10px;color:var(--dim)}
+  .kv b{color:var(--white)}
+  .foot{color:var(--dim);font-size:9px;text-align:center;margin-top:6px}
+  .foot a{color:var(--cyan)}
+  a{color:var(--cyan)}
+</style>
+</head>
+<body>
+
+<div id="errbar"></div>
+
+<div class="frame">
+  <div class="sub">&gt;&gt; MISSION CONTROL &lt;&lt; <span class="blink">_</span></div>
+  <h1 id="title">MISSION: AITA-MJ-2026</h1>
+  <div class="sub" id="subtitle">LEARNING HUMAN MORAL JUDGMENTS FROM REDDIT</div>
+  <div class="stage">
+    <span>CURRENT STAGE: <b id="stage">...</b></span>
+    <span id="updated"></span>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="pctline"><span>PROGRESS</span><span id="pct">0%</span></div>
+</div>
+
+<div class="frame">
+  <h2>1. MISSION CHECKLIST</h2>
+  <ul id="checklist"><li class="todo">loading...</li></ul>
+</div>
+
+<div class="grid">
+  <div class="frame">
+    <h2>2. LIVE LOG</h2>
+    <div class="logbox" id="logs"><div class="info">booting...</div></div>
+  </div>
+  <div class="frame">
+    <h2>3. DATA SNAPSHOT - VERDICT HP</h2>
+    <table id="dist"><tr><th>VERDICT</th><th>MEANING</th><th>COUNT</th><th>SHARE</th></tr></table>
+    <div class="kv" id="datakv" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="frame">
+    <h2>4. PARTY (MODELS)</h2>
+    <table id="party"><tr><th>SLOT</th><th>MODEL</th><th>STATUS</th></tr></table>
+  </div>
+  <div class="frame">
+    <h2>5. INVENTORY (STACK)</h2>
+    <div class="kv" id="stack">loading...</div>
+  </div>
+</div>
+
+<div class="foot">
+  auto-refreshes from mission_status.json &nbsp;|&nbsp; no fabricated results: values update as real runs complete<br>
+  <a href="http://127.0.0.1:8181/mission8bit.html" target="_blank">&gt; MISSION CONTROL &lt;</a><br>
+  <a href="http://127.0.0.1:8181/leaderboard.html" target="_blank">&gt; MODEL LEADERBOARD &lt;</a> &nbsp;|&nbsp;
+  <a href="http://127.0.0.1:8890/lab?token=aita" target="_blank">&gt; JUPYTER NOTEBOOK &lt;</a>
+</div>
+
+<script>
+/* Embedded snapshot: the page always renders something, even if the fetch fails. */
+const FALLBACK = {
+  mission_id: "AITA-MJ-2026",
+  title: "LEARNING HUMAN MORAL JUDGMENTS FROM REDDIT",
+  subtitle: "Predicting r/AmItheAsshole verdicts with BERT and Qwen - ML research project",
+  stage: "FINE-TUNING BACKEND VERIFIED",
+  progress_pct: 62,
+  updated: "embedded snapshot",
+  checklist: [
+    { task: "Inspect hardware & OS (Apple M5 / MPS / 16 GB)", status: "done" },
+    { task: "Inspect AITA dataset (9,000 posts, 5 verdicts)", status: "done" },
+    { task: "Set up Python 3.11 env + ML stack (uv, torch, mlx)", status: "done" },
+    { task: "Prefer Unsloth -> INSTALLED 2026.11.13, runs on this Mac via MLX backend", status: "done" },
+    { task: "Verify Unsloth mini LoRA train + adapter save/reload", status: "active" },
+    { task: "Build aita_experiments.ipynb (11 sections)", status: "todo" },
+    { task: "Smoke test in fast dev mode (AITA_DEV=1)", status: "todo" },
+    { task: "Full run: BERT grid + Qwen zero-shot + Unsloth LoRA SFT", status: "todo" },
+    { task: "Metrics, figures, discussion in results/", status: "todo" }
+  ],
+  logs: [
+    { step: 13, level: "warn", msg: "mini-train test #1 failed on a bug in MY test script (used raw label 'AUTHOR' instead of mapped 'YTA') - training itself not yet reached; fixing now" },
+    { step: 12, level: "ok", msg: "Unsloth MLX trainer API mapped: MLXTrainingConfig(batch=1, grad_accum=8, num_train_epochs=2, max_steps=-1, lr=2e-4, seq=512, seed=42); prompt/completion rows => loss masked to the answer token only" },
+    { step: 11, level: "ok", msg: "User correction accepted: Unsloth 2026.11.13 DOES support Apple Silicon (backend 'mlx'). Backend policy now: UNSLOTH FIRST, MLX-LM fallback." },
+    { step: 10, level: "ok", msg: "Verified on this Mac: FastLanguageModel.from_pretrained(Qwen3-0.6B) OK, get_peft_model OK -> 2,293,760 trainable LoRA params (0.38% of 598,343,680), DEVICE_TYPE=mlx" },
+    { step: 9, level: "ok", msg: "Backend = MLX-LM fallback coded. Unsloth now installed in .venv (unsloth 2026.11.13, trl 1.15.0, datasets 4.8.5)" },
+    { step: 8, level: "ok", msg: "HF Trainer auto-detects device=mps on transformers 5.24.1 (no CUDA flags used)" },
+    { step: 7, level: "ok", msg: "Installed: torch 2.15.0 (MPS), transformers 5.24.1, mlx 0.32.5, mlx-lm 0.32.2, scikit-learn 1.9.1, pandas 3.1.2, matplotlib 3.11.2" },
+    { step: 6, level: "ok", msg: "Created .venv with CPython 3.11.17 via uv" },
+    { step: 5, level: "warn", msg: "Leakage scan: 50 posts quote verdict acronyms (YTA/NTA/ESH/NAH) -> dropped by cleaning rule" },
+    { step: 4, level: "ok", msg: "Class counts (hard labels only - NO per-post comment votes): NTA 5942 | YTA 2041 | NAH 687 | ESH 283 | INFO 47" },
+    { step: 3, level: "ok", msg: "Parsed 9,000/9,000 records. 9,000 unique ids, 1 duplicate text, 12 empty bodies, 0 unparseable" },
+    { step: 2, level: "ok", msg: "Label map adapted: AUTHOR->YTA, OTHER->NTA, EVERYBODY->ESH, NOBODY->NAH, INFO->INFO" },
+    { step: 1, level: "ok", msg: "Hardware: Apple M5, 16 GB RAM, macOS 26.7.3, arm64. torch.backends.mps.is_available() = True" }
+  ],
+  results_sofar: {
+    hardware: { chip: "Apple M5 (arm64)", ram_gb: 16, os: "macOS 26.7.3", training_device: "mps + mlx", qwen_backend: "Unsloth (MLX backend)" },
+    dataset: {
+      posts_total: 9000, posts_after_cleaning_est: 8849, unique_ids: 9000, duplicate_texts: 1,
+      empty_bodies: 12, input_fields: "post title + body only",
+      labels: "final verdict only -> hard-label classification; vote entropy / JS-vs-humans = N/A",
+      median_chars: 1562, p90_chars: 3033, max_chars: 10907
+    },
+    class_distribution: [
+      { label: "NTA", name: "Not the Asshole", count: 5942, pct: 66.0 },
+      { label: "YTA", name: "You're the Asshole", count: 2041, pct: 22.7 },
+      { label: "NAH", name: "No Assholes Here", count: 687, pct: 7.6 },
+      { label: "ESH", name: "Everyone Sucks Here", count: 283, pct: 3.1 },
+      { label: "INFO", name: "Not Enough Information", count: 47, pct: 0.5 }
+    ],
+    stack: {
+      "python": "3.11.17 (.venv)",
+      "torch": "2.15.0 + MPS",
+      "transformers": "5.24.1",
+      "unsloth": "2026.11.13 (MLX backend on Apple Silicon) -- PREFERRED",
+      "mlx / mlx-lm": "0.32.5 / 0.32.2 (fallback)",
+      "trl / datasets": "1.15.0 / 4.8.5"
+    }
+  }
+};
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function showErr(msg){
+  const bar = document.getElementById('errbar');
+  bar.style.display = 'block';
+  bar.textContent = 'JS ERROR (showing last known state): ' + msg;
+}
+function render(d){
+  document.title = 'MISSION: ' + d.mission_id;
+  document.getElementById('title').textContent = 'MISSION: ' + d.mission_id;
+  document.getElementById('subtitle').textContent = d.title + ' // ' + d.subtitle;
+  document.getElementById('stage').textContent = d.stage;
+  document.getElementById('updated').textContent = 'STATUS: ' + d.updated;
+  document.getElementById('pct').textContent = d.progress_pct + '%';
+
+  const segs = 20, on = Math.round(segs * d.progress_pct / 100);
+  document.getElementById('bar').innerHTML =
+    Array.from({length: segs}, (_, i) =>
+      '<span class="seg ' + (i < on ? 'on' + (i < on - 4 ? ' warn' : '') : '') + '"></span>').join('');
+
+  document.getElementById('checklist').innerHTML = (d.checklist || []).map(c => {
+    const icon = c.status === 'done' ? '<span class="tag" style="color:var(--green)">DONE</span>'
+               : c.status === 'active' ? '<span class="tag" style="color:var(--amber)">DOING</span>'
+               : '<span class="tag" style="color:var(--dim)">TODO</span>';
+    return '<li class="' + c.status + '">' + icon + esc(c.task) + '</li>';
+  }).join('');
+
+  document.getElementById('logs').innerHTML = (d.logs || []).map(l =>
+    '<div class="' + l.level + '"><span class="step">step ' + l.step + ' &gt;</span> ' + esc(l.msg) + '</div>').join('');
+
+  const cd = (d.results_sofar && d.results_sofar.class_distribution) || [];
+  document.getElementById('dist').innerHTML =
+    '<tr><th>VERDICT</th><th>MEANING</th><th>COUNT</th><th>SHARE</th></tr>' +
+    cd.map(r => {
+      const filled = Math.max(1, Math.round(r.pct / 5));
+      const cls = r.pct > 20 ? 'f' : r.pct > 3 ? 'f mid' : 'f low';
+      let hp = '';
+      for (let i = 0; i < 20; i++) hp += '<i class="' + (i < filled ? cls : '') + '"></i>';
+      return '<tr><td>' + r.label + '</td><td>' + esc(r.name) + '</td><td class="num">' + r.count +
+             '</td><td class="num">' + r.pct + '%<div class="hp">' + hp + '</div></td></tr>';
+    }).join('');
+
+  const ds = d.results_sofar.dataset;
+  document.getElementById('datakv').innerHTML =
+    '<b>' + ds.posts_total + '</b> posts loaded &middot; input = <b>' + esc(ds.input_fields) + '</b><br>' +
+    'median <b>' + ds.median_chars + '</b> chars &middot; p90 <b>' + ds.p90_chars + '</b> &middot; max <b>' + ds.max_chars + '</b><br>' +
+    '<b>' + esc(ds.labels) + '</b>';
+
+  const hw = d.results_sofar.hardware;
+  document.getElementById('party').innerHTML =
+    '<tr><th>SLOT</th><th>MODEL</th><th>STATUS</th></tr>' +
+    '<tr><td>P1</td><td>majority + prior baselines</td><td style="color:var(--green)">READY</td></tr>' +
+    '<tr><td>P2</td><td>bert-base-uncased (grid A/B/C)</td><td style="color:var(--amber)">PENDING</td></tr>' +
+    '<tr><td>P3</td><td>Qwen3-0.6B zero-shot</td><td style="color:var(--amber)">PENDING</td></tr>' +
+    '<tr><td>P4</td><td>Qwen3-0.6B + LoRA (Unsloth/MLX)</td><td style="color:var(--amber)">PENDING</td></tr>' +
+    '<tr><td>DEVICE</td><td>' + esc(hw.chip) + ' / ' + esc(hw.ram_gb + ' GB') + ' / ' + esc(hw.os) + '</td>' +
+    '<td style="color:var(--green)">' + esc(hw.training_device.toUpperCase()) + '</td></tr>';
+
+  const stack = d.results_sofar.stack || {};
+  document.getElementById('stack').innerHTML =
+    Object.keys(stack).map(k => '<b>' + esc(k) + '</b>: ' + esc(stack[k]) + '<br>').join('');
+}
+
+async function refresh(){
+  const bar = document.getElementById('errbar');
+  try{
+    const r = await fetch('mission_status.json', {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    render(await r.json());
+    bar.style.display = 'none';
+  }catch(e){
+    render(FALLBACK);                     // never blank: embedded snapshot
+    showErr(e.message + ' -- showing embedded snapshot (restart: python3 -m http.server 8181)');
+  }
+}
+/* paint instantly from the embedded snapshot, then go live */
+try{ render(FALLBACK); }catch(e){ showErr(e.message); }
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

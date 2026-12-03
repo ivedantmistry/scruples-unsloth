@@ -1,0 +1,43 @@
+# AITA moral-judgment experiments — tested on Apple M5 (16 GB), macOS 26.7, Python 3.11
+# Install:  uv venv --python 3.11 .venv && uv pip install -r requirements.txt
+#
+# Note: unsloth pins torch/transformers/trl to its tested versions; installing it last
+# resolves the whole set below. torch uses the MPS backend on this machine — no CUDA
+# or bitsandbytes requirements exist for this project.
+
+# --- deep learning ---
+torch==2.14.1                 # MPS backend for BERT (device auto-detected as "mps")
+transformers==5.17.0
+accelerate==1.16.0
+safetensors==0.8.0
+peft==0.22.0
+trl==1.15.0
+datasets==4.8.5
+
+# --- Qwen fine-tuning: Unsloth (preferred; MLX backend on Apple Silicon) ---
+unsloth==2026.11.13
+unsloth-zoo==2026.11.13
+
+# --- Qwen fallback / inference on Apple Silicon ---
+mlx==0.32.5
+mlx-lm==0.32.2
+
+# --- classical ML / analysis ---
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.17.1
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# --- notebook tooling ---
+jupyterlab==4.6.6
+notebook==7.6.5
+nbclient==0.11.0
+nbconvert==7.17.2
+ipykernel==7.4.0
+nbformat==5.11.1
+
+# --- misc ---
+pyyaml==6.0.4
+huggingface_hub==1.33.0

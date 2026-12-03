@@ -1,0 +1,29 @@
+# --- environments / caches ---
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.cache/
+.DS_Store
+
+# --- model weights (re-downloadable / retrainable, keep the repo light) ---
+models/bert/**
+models/qwen_lora/**
+!models/bert/.gitkeep
+!models/qwen_lora/.gitkeep
+
+# --- dev-mode outputs are never committed as real results ---
+results/dev/
+
+# --- BERT checkpoints are retrainable, too heavy for git (>100MB per file) ---
+results/bert_ckpt_*/
+*.safetensors
+*.bin
+*.gguf
+
+# --- executed smoke copies ---
+*_SMOKE.ipynb
+*_smoke.ipynb
+
+# --- presentation artifacts (added after real results exist) ---
+presentation/
