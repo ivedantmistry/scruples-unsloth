@@ -21,6 +21,10 @@ results/bert_ckpt_*/
 *.bin
 *.gguf
 
+# --- run logs ---
+run_attempt*.log
+supervisor.log
+
 # --- executed smoke copies ---
 *_SMOKE.ipynb
 *_smoke.ipynb
