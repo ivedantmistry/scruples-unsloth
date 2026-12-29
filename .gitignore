@@ -9,6 +9,8 @@ __pycache__/
 # --- model weights (re-downloadable / retrainable, keep the repo light) ---
 models/bert/**
 models/qwen_lora/**
+models/bert_binary/**
+models/qwen_lora_binary/**
 !models/bert/.gitkeep
 !models/qwen_lora/.gitkeep
 
@@ -22,8 +24,8 @@ results/bert_ckpt_*/
 *.gguf
 
 # --- run logs ---
-run_attempt*.log
-supervisor.log
+run_*.log
+supervisor*.log
 
 # --- executed smoke copies ---
 *_SMOKE.ipynb

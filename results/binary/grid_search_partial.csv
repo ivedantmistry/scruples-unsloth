@@ -1,0 +1,2 @@
+config,learning_rate,batch_size,epochs,train_loss,val_loss,val_accuracy,val_macro_f1,train_seconds
+B,3e-05,4,3,2.501,0.5696,0.7447,0.4268,3071.7

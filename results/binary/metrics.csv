@@ -1,0 +1,6 @@
+model,params,trainable_params,accuracy,macro_f1,weighted_f1,log_loss,brier,js_divergence,train_seconds,inference_seconds,n_test
+Majority baseline,0,0,0.7441,0.4266,0.6349,9.224,0.5118,N/A (no per-post human votes),0.0,0.0,1184
+Class-prior baseline,0,0,0.7441,0.4266,0.6349,0.5687,0.3808,N/A (no per-post human votes),0.0,0.0,1184
+BERT-base-uncased,109483778,109483778,0.7441,0.4266,0.6349,0.5703,0.382,N/A (no per-post human votes),3071.7,53.9,1184
+Qwen3-0.6B zero-shot,596049920,0,0.2593,0.2221,0.139,1.0628,0.8156,N/A (no per-post human votes),0.0,199.4,1184
+Qwen3-0.6B LoRA,596049920,2293760,0.7441,0.4266,0.6349,0.5634,0.3768,N/A (no per-post human votes),4227.1,120.0,1184
