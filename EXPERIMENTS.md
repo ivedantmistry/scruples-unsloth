@@ -75,6 +75,30 @@ only the training approach changes:
 - ideally accuracy remains competitive (some accuracy loss is *expected and acceptable* —
   that is the classic precision/recall trade-off, not a failure)
 
+### ✅ Result (2026-12-29 22:29 — attempt 1, rc=0, 41/41 cells, 0 errors)
+
+| Model | Accuracy | Macro-F1 | YTA recall | Log-loss ↓ |
+|---|---|---|---|---|
+| Majority / class-prior baseline | 0.7441 | 0.4266 | 0.000 | 9.22 / 0.5687 |
+| BERT (weighted CE) | 0.7314 | **0.5198** ✅ | 0.132 ✅ | 0.7885 |
+| Qwen3-0.6B zero-shot | 0.2593 | 0.2221 | 0.934 | 1.0628 |
+| **Qwen3-0.6B LoRA (balanced)** | 0.6225 | **0.5768** 🥇 ✅ | **0.574** | 0.6364 |
+
+**Both pre-registered criteria MET by both models → hypothesis CONFIRMED:**
+the unweighted objective — not the class count — was the root cause of the collapse.
+
+- LoRA: macro-F1 **0.5768 vs floor 0.4266 (+0.150)**; YTA recall **0.574** (B: 0.000);
+  also beats the baseline on *weighted*-F1 (0.6447 vs 0.6349) — only plain accuracy
+  sits below the floor, the classic and expected precision/recall trade-off.
+- Fine-tuned ≫ zero-shot: Δ macro-F1 **+0.3547**, 95% CI [+0.3230, +0.3853], p ≈ 0.000
+  (vs B's +0.2046 — balancing roughly doubled the learnable gap).
+- Known side-effect worth writing up: both balanced models have *worse* log-loss than the
+  class-prior baseline (0.64 / 0.79 vs 0.5687) — oversampling/w-CE shift predicted
+  probabilities toward the training (balanced) prior: **discrimination ↑, calibration ↓**.
+
+**Full arc:** A (naive, collapsed) → B (class-count hypothesis, refuted) → C (objective
+fix, confirmed). Root cause isolated with two controlled experiments.
+
 **How to run** (from this branch):
 
 ```bash
