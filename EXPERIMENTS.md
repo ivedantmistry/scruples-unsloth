@@ -1,0 +1,82 @@
+# Experiments log — learning moral judgments from r/AmItheAsshole
+
+Three experiments, one question: **can a model predict the verdict humans gave —
+and what actually stops it from learning?**
+
+Data: 9,000 posts, hard final verdicts only. Splits are stratified (70/15/15, seed 42).
+All experiments share the same evaluation pipeline (integer-encoded labels, macro-F1,
+log-loss, Brier, paired bootstrap with 2,000 resamples).
+
+---
+
+## Experiment A — 5-way classification (`aita_experiments.ipynb`, `main`)
+
+Classes: NTA 66.0% · YTA 22.7% · NAH 7.6% · ESH 3.1% · INFO 0.5%
+Majority floor: **0.6604 accuracy / 0.1591 macro-F1** (test, n=1,334)
+
+| Model | Accuracy | Macro-F1 | Log-loss ↓ |
+|---|---|---|---|
+| Majority / class-prior baseline | 0.6604 | 0.1591 | 12.24 / 0.943 |
+| BERT-base-uncased (grid A/B/C, best by val F1 = **B**) | 0.6319 | **0.2119** | 0.979 |
+| Qwen3-0.6B zero-shot | 0.1859 | 0.0889 | 2.693 |
+| Qwen3-0.6B LoRA (2.3M trainable) | 0.6604 | 0.1591 | **0.922** |
+
+**Findings**
+- Accuracy is misleading on this data: the lazy majority guess scores 0.66.
+- BERT beats the floor on macro-F1 (0.212 vs 0.159) → real minority-class learning.
+- LoRA hard predictions collapse to all-NTA, but its **probabilities are the best of any
+  model** (lowest log-loss/Brier) → learned calibration, not the decision boundary.
+- Fine-tuned ≫ zero-shot: Δ macro-F1 **+0.0702**, 95% CI [+0.0567, +0.0833], p ≈ 0.000.
+
+**Diagnosis:** extreme class imbalance creates a shortcut ("always NTA") that unweighted
+training never punishes.
+
+---
+
+## Experiment B — binary YTA vs NTA (`aita_binary_experiment.ipynb`, `main`)
+
+**Hypothesis (external):** the 3 rare classes (ESH/NAH/INFO, 11% of data) caused the
+collapse. Remove them → 74.4/25.6 split → training must show gains.
+Majority floor: **0.7441 / 0.4266** (test, n=1,184)
+
+| Model | Accuracy | Macro-F1 | Log-loss ↓ |
+|---|---|---|---|
+| Majority / class-prior baseline | 0.7441 | 0.4266 | 9.22 / 0.5687 |
+| BERT-base-uncased (config B) | 0.7441 | 0.4266 | 0.5703 |
+| Qwen3-0.6B zero-shot (2-option prompt) | 0.2593 | 0.2221 | 1.0628 |
+| Qwen3-0.6B LoRA | 0.7441 | 0.4266 | **0.5634** |
+
+**Result: hypothesis REFUTED.** Every supervised model still predicted NTA for
+**all 1,184** test posts — the collapse survived the class-count reduction.
+LoRA remains the only model beating the class-prior on log-loss (0.5634 < 0.5687) and
+Brier (0.3768). Zero-shot is inverted (always blames the author).
+
+**Refined diagnosis:** the number of classes was never the cause. The **unweighted
+training objective** is: predicting the majority for free always beats learning.
+
+---
+
+## Experiment C — class-balanced training (`aita_weighted_experiment.ipynb`, this branch)
+
+**Hypothesis:** fixing the *objective* (not the data) removes the shortcut.
+Everything is held identical to B (same split, seed, config B, prompt, evaluation) —
+only the training approach changes:
+
+| Component | Experiment B (unchanged →) | Experiment C (this branch) |
+|---|---|---|
+| Results dir | `results/binary/` | `results/weighted/` |
+| BERT training | plain `Trainer`, unweighted CE | **`WeightedTrainer`** — inverse-frequency class weights (`N / K·n_c`), YTA mistakes cost ~2.9× NTA mistakes |
+| LoRA fine-tune data | natural 74:26 | **oversampled to 50:50** (minority duplicated; val/test untouched) — Unsloth's `MLXTrainingConfig` exposes no class-weight option (verified against installed fields) |
+| BERT grid | config B | config B (identical) |
+| Eval / prompt / split | — | identical to B |
+
+**Success criteria (pre-registered):**
+- BERT & LoRA macro-F1 **> 0.4266** (the all-NTA floor) with **YTA recall > 0**, and
+- ideally accuracy remains competitive (some accuracy loss is *expected and acceptable* —
+  that is the classic precision/recall trade-off, not a failure)
+
+**How to run** (from this branch):
+
+```bash
+./run_c.sh            # supervisor-guarded, in-place execution
+```
