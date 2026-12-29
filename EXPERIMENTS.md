@@ -99,6 +99,25 @@ the unweighted objective — not the class count — was the root cause of the c
 **Full arc:** A (naive, collapsed) → B (class-count hypothesis, refuted) → C (objective
 fix, confirmed). Root cause isolated with two controlled experiments.
 
+---
+
+## Manual probes (Option-1 "ask the models")
+
+`ask_model.py` feeds an original story through the **exact** evaluation prompt and scoring
+(same answer tokens, same softmax) used for `results/weighted/`. Two probes run:
+
+| Probe | Human verdict | BERT (weighted) | Qwen LoRA | Reading |
+|---|---|---|---|---|
+| Trip deposit kept after friend cancelled (`test_story.txt`) | **YTA** | NTA **96.7%** | NTA 59.3% / YTA 40.7% | Models followed the *plot* ("friend bailed"), the human followed the *attitude* ("money obsession"). BERT's certainty matches its measured YTA-shyness (R=0.132); LoRA hedged — appropriate for an ambiguous post |
+| Cheating wrapped in sympathy (`test_story2.txt`) | — (held out for the reader) | NTA **70.2%** | **YTA 59.3%** | Models **disagree with each other**: BERT bought the noble self-narration, LoRA weighed the actual behavior — consistent with their quantitative profiles (template-matcher vs. behavior-weighter) |
+
+One post = vibes, not accuracy; all quantitative claims rest on the held-out 1,184-post
+test set. The probes exist to *interpret* the numbers, not replace them.
+
+```bash
+.venv/bin/python ask_model.py test_story.txt
+```
+
 **How to run** (from this branch):
 
 ```bash
